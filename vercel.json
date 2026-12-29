@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/recreate.js": {
+      "maxDuration": 60
+    }
+  }
+}

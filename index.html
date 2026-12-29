@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Imagenation" />
+  <meta name="theme-color" content="#ff6b4a" />
+  <title>Imagenation — Drawing to Reality</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✨</div>
+        <div>
+          <h1>Imagenation</h1>
+          <p class="tagline">Turn her drawings into lifelike art — keeping every pose, color &amp; detail.</p>
+        </div>
+      </div>
+    </header>
+
+    <section id="pinPanel" class="settings-panel hidden" aria-label="Family PIN">
+      <div class="settings-inner">
+        <div class="field-group grow">
+          <label for="pinInput">Family PIN</label>
+          <input
+            id="pinInput"
+            type="password"
+            inputmode="numeric"
+            placeholder="Enter the family PIN to unlock"
+            autocomplete="off"
+          />
+          <p class="hint">Saved on this iPad/browser so you only need to enter it once.</p>
+        </div>
+        <button id="savePinBtn" class="btn btn-primary" type="button">Unlock</button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <!-- Left column: Upload & Controls -->
+      <section class="card controls-card">
+        <h2>1. Upload a Drawing</h2>
+
+        <label id="dropZone" class="drop-zone" for="fileInput">
+          <input id="fileInput" type="file" accept="image/*" capture="environment" hidden />
+          <div id="dropPlaceholder" class="drop-placeholder">
+            <div class="upload-icon" aria-hidden="true">🎨</div>
+            <p class="drop-title">Drop a drawing here or click to browse</p>
+            <p class="drop-sub">JPG, PNG, or WebP — photo from your phone works great!</p>
+          </div>
+          <img id="originalPreview" class="original-preview hidden" alt="Uploaded drawing preview" />
+        </label>
+
+        <div class="upload-actions hidden" id="uploadActions">
+          <button id="changePhotoBtn" class="btn btn-ghost btn-sm" type="button">Change drawing</button>
+          <span id="fileNameLabel" class="file-name"></span>
+        </div>
+
+        <h2>2. Choose Style &amp; Faithfulness</h2>
+
+        <div class="style-grid" id="styleGrid" role="radiogroup" aria-label="Realism Style">
+          <button type="button" class="style-chip active" data-style="photorealistic">
+            <span class="chip-emoji">📸</span>
+            <span>Photorealistic</span>
+          </button>
+          <button type="button" class="style-chip" data-style="3d-movie">
+            <span class="chip-emoji">🎬</span>
+            <span>3D Animated</span>
+          </button>
+          <button type="button" class="style-chip" data-style="storybook">
+            <span class="chip-emoji">📖</span>
+            <span>Storybook</span>
+          </button>
+          <button type="button" class="style-chip" data-style="claymation">
+            <span class="chip-emoji">🧸</span>
+            <span>Claymation</span>
+          </button>
+        </div>
+
+        <div class="field-group">
+          <div class="slider-header">
+            <label for="faithfulnessSlider">Faithfulness to her drawing</label>
+            <span id="faithfulnessLabel" class="badge">Very Faithful</span>
+          </div>
+          <input id="faithfulnessSlider" type="range" min="1" max="3" step="1" value="3" />
+          <div class="slider-ticks">
+            <span>Creative</span>
+            <span>Balanced</span>
+            <span>Exact pose &amp; colors</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="notesInput">Optional notes <span class="muted">(what did she draw?)</span></label>
+          <textarea
+            id="notesInput"
+            rows="2"
+            placeholder="e.g., A happy purple dragon wearing a yellow crown in a sunny meadow"
+          ></textarea>
+        </div>
+
+        <button id="generateBtn" class="btn btn-generate" type="button" disabled>
+          <span id="generateBtnText">Recreate Drawing</span>
+        </button>
+
+        <div id="statusMessage" class="status-message hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Right column: Result & Compare Slider -->
+      <section class="card result-card">
+        <div class="result-header">
+          <h2>3. Magic Result</h2>
+          <div class="result-actions">
+            <button id="toggleCompareBtn" class="btn btn-secondary btn-sm hidden" type="button">Compare Slider</button>
+            <button id="saveBtn" class="btn btn-secondary btn-sm hidden" type="button">Save / Share</button>
+            <a id="downloadBtn" class="btn btn-primary btn-sm hidden" download="imagenation-creation.png">Download</a>
+          </div>
+        </div>
+
+        <div id="resultStage" class="result-stage">
+          <div id="emptyResult" class="empty-result">
+            <div class="empty-icon" aria-hidden="true">🪄</div>
+            <p>Upload a drawing and click <strong>Recreate Drawing</strong> to bring it to life.</p>
+          </div>
+
+          <div id="loadingResult" class="loading-result hidden">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Imagining her drawing in real life…</p>
+            <p class="muted">Keeping her exact poses, colors &amp; details.</p>
+          </div>
+
+          <div id="singleResult" class="single-result hidden">
+            <img id="generatedImage" alt="Realistic recreation of the drawing" />
+          </div>
+
+          <div id="compareContainer" class="compare-container hidden">
+            <img id="compareAfter" class="compare-img" alt="Realistic recreation" />
+            <div id="compareBeforeWrap" class="compare-before-wrap">
+              <img id="compareBefore" class="compare-img" alt="Original drawing" />
+            </div>
+            <div id="compareHandle" class="compare-handle" aria-hidden="true">
+              <div class="compare-line"></div>
+              <div class="compare-knob">↔</div>
+            </div>
+            <span class="compare-label compare-label-left">Original</span>
+            <span class="compare-label compare-label-right">Recreated</span>
+            <input
+              id="compareRange"
+              class="compare-range"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Compare original and recreated image"
+            />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="gallerySection" class="card gallery-card hidden">
+      <div class="gallery-header">
+        <h2>Recent Creations</h2>
+        <button id="clearGalleryBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
